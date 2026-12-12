@@ -1,0 +1,36 @@
+## Lists are filtered by the session user
+ana   /orders   ids 2(user 1), 1(user 1)
+bruno /orders   ids 3(user 2)
+ana   /payments ids 2(user 1), 1(user 1)
+bruno /payments ids 3(user 2)
+
+## Query params / body can't widen the list
+ana /payments?userId=2         1,1
+ana /orders?userId=2           1,1
+ana /payments?user=2           1,1
+ana /orders?user=2             1,1
+ana /payments?all=1            1,1
+ana /orders?all=1              1,1
+
+## Detail / action endpoints that are not in docs/API.md (Ana on Bruno's order 3 / payment 3)
+GET    /payments/3                               200 text/html <!doctype html> <html lang="en"> <head> <script type="module"> import RefreshRuntime from "/@react-refresh" RefreshRuntime.injectIntoGlobalHook(window) 
+GET    /orders/3 (known BUG-03)                  200 application/json; charset=utf-8 {"id":3,"userId":2,"createdAt":"2026-10-20T13:45:00.000Z","items":[{"productId":6,"name":"Mechanical keyboard","price":89.9,"quantity":1}],"coupons":[{"code":"F
+DELETE /orders/3                                 404  
+PATCH  /orders/3                                 404  
+PUT    /orders/3                                 404  
+POST   /orders/3/cancel                          404  
+POST   /payments/3/refund                        404  
+DELETE /payments/3                               404  
+
+## Bruno's data unchanged after those calls
+bruno order 3 total 80.91 | payments 3:80.91:approved
+
+## Checkout can't be attributed to another user
+checkout with userId:2 as Ana -> 201 order.userId 1
+bruno sees it? false
+
+## Without session / after logout
+GET /orders (no cookie)                          401 application/json; charset=utf-8 {"error":"You need to log in."}
+GET /payments (no cookie)                        401 application/json; charset=utf-8 {"error":"You need to log in."}
+GET /orders/3 (no cookie)                        401 application/json; charset=utf-8 {"error":"You need to log in."}
+GET /payments (Ana's old sid after logout)       401 application/json; charset=utf-8 {"error":"You need to log in."}

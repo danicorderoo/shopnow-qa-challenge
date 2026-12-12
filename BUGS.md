@@ -83,6 +83,11 @@ Evidence:
 - **Evidence:** `evidence/api-probe-output.txt` (section "ana GET /orders/3")
 - **Automated test:** `tests/checkout.spec.ts` › `[BUG-03] a user cannot see another user's order`
 - **Root cause in the code (optional):** `app/server/api.ts`, `GET /orders/:id`: it finds the order by `id` only and never compares `order.userId` with `user.id`. The `user` variable is read but not used.
+- **Scope checked (the leak is limited to this endpoint):** I checked every other order and payment endpoint as Ana against Bruno's data (`evidence/access-probe.mjs`, output in `evidence/access-probe-output.txt`):
+  - `GET /api/orders` and `GET /api/payments` return only the session user's rows, even with `?userId=2`, `?user=2` or `?all=1`.
+  - `checkout` ignores a `userId` sent in the body.
+  - Without a session, or with a cookie from a session that logged out, the response is `401`.
+  - There is no payment detail endpoint and no endpoint to cancel, refund or edit an order. `DELETE`/`PATCH`/`PUT /orders/3`, `POST /orders/3/cancel`, `POST /payments/3/refund` and `DELETE /payments/3` all return `404`, and Bruno's order and payment are unchanged afterwards.
 
 ## BUG-04 — Checkout API stacks several coupons, including the same one twice
 
@@ -236,3 +241,4 @@ Evidence:
 - The cart is stored per browser, not per user: after Ana logs out, Bruno sees Ana's cart and coupon. The spec doesn't define this, so it is question 7 in `ANALYSIS.md`, not a bug.
 - Searching by category is case-sensitive in the API (`?category=home` returns nothing). The UI always sends the exact value, so users aren't affected.
 - The confirmation email can't be verified locally (assumption A10).
+- An unknown `GET /api/...` path (e.g. `GET /api/payments/3`) returns `200` with the app's HTML instead of a JSON `404`. The SPA fallback catches it because the API router has no 404 handler. No data is exposed, but API clients can mistake it for a success. `docs/API.md` doesn't define this, so it is not reported as a bug (`evidence/access-probe-output.txt`).
