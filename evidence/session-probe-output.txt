@@ -1,0 +1,12 @@
+Set-Cookie on login: sid=94c29ee9-b4dd-40d3-bf25-3de0ec27ee5e; Path=/; HttpOnly; SameSite=Lax
+no cookie                        orders 401 payments 401 me 401 checkout 401 "You need to log in."
+empty sid                        orders 401 payments 401 me 401 checkout 401 "You need to log in."
+random sid                       orders 401 payments 401 me 401 checkout 401 "You need to log in."
+valid sid + 1 char               orders 401 payments 401 me 401 checkout 401 "You need to log in."
+valid sid, last char changed     orders 401 payments 401 me 401 checkout 401 "You need to log in."
+uppercase cookie name SID=       orders 401 payments 401 me 401 checkout 401 "You need to log in."
+sid of a logged-out session      orders 401 payments 401 me 401 checkout 401 "You need to log in."
+user id as sid (sid=1)           orders 401 payments 401 me 401 checkout 401 "You need to log in."
+valid sid (control)              orders 200 payments 200 me 200 checkout skipped
+
+Ana's payments before 2, after all unauthenticated checkouts 2

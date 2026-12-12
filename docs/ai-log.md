@@ -37,3 +37,6 @@ Generado automáticamente por un hook de Claude Code (`.claude/hooks/prompt-log.
 
 ### 2026-12-12 13:05
 > Pagos e historial de otros usuarios: En BUG-03 probaste GET /api/orders/3 y /orders/3 en UI. Revisa si GET /api/payments o endpoints de detalle de orden/pago (GET /api/orders, GET /api/payments/:id, cancelaciones o acciones sobre órdenes) filtran por usuario o permiten acceder/modificar recursos de otro usuario.
+
+### 2026-12-12 13:07
+> Autenticación y roles/sesiones: ¿Qué pasa si se consulta POST /api/checkout, GET /api/orders o GET /api/payments sin sesión (sid ausente/inválido), o con una sesión expirada/alterada? Si devuelven 200 o un error ambiguo en lugar de 401, es un hallazgo rápido de comprobar.

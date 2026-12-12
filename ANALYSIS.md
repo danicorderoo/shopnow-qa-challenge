@@ -15,7 +15,7 @@ Scope: `SPEC.md` (cart and checkout). Questions are ordered by business risk: mo
 9. **Confirmation email:** what does it contain, and is it sent when the payment is approved or when the order is created? It can't be verified in this local environment.
 10. **Is there a maximum quantity per product per purchase?** The detail page offers at most 10 units even when there is more stock. Is that a business rule or a UI limit?
 11. **Are search and category filter combined (AND)?** Is search case- and accent-insensitive? Does it search only the name, or the description too?
-12. **What happens to a session that expires during checkout?** Is the cart kept?
+12. **How long does a session last, and what happens if it expires during checkout?** Today sessions never expire (they end only on logout or a server restart). Should the user be sent to login and back to checkout with the cart kept?
 
 ## Ambiguities found
 
