@@ -46,3 +46,6 @@ Generado automáticamente por un hook de Claude Code (`.claude/hooks/prompt-log.
 
 ### 2026-12-12 13:10
 > En BUG-05 probaste un producto con stock 2 pidiendo 5. ¿Qué pasa si un carrito tiene dos ítems del mismo producto en líneas separadas (si la API permite duplicar productId en items), o si el mismo producto se compra en dos pedidos seguidos hasta llegar exactamente a stock 0?
+
+### 2026-12-12 13:15
+> En BUG-04 mencionas evidence/verify-extra-output.txt para el total -$14.40 con 10 cupones; asegúrate de que el nombre del archivo coincida exactamente con lo que dejaste en evidence/.
