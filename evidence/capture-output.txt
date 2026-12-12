@@ -1,0 +1,12 @@
+BUG-01 checkout says: We couldn't process your payment. Please try again.
+BUG-01 payments after 2 'failed' attempts: [
+  '#5#5•••• 4242$129.00Approved',
+  '#4#4•••• 4242$129.00Approved',
+  '#2#2•••• 4242$24.55Approved',
+  '#1#1•••• 4242$28.70Approved'
+]
+BUG-01 orders: [ [ 5, 129 ], [ 4, 129 ], [ 2, 24.55 ], [ 1, 28.7 ] ]
+BUG-08 applied: [
+  'Coupon FLOCK10 applied (10%). Remove',
+  'Coupon BIENVENIDA15 applied (15%). Remove'
+] total $21.52

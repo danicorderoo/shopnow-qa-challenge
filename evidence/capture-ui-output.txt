@@ -1,0 +1,20 @@
+BUG-03 Ana opens /orders/3 -> Ship to: Bruno Diaz, 742 Evergreen St, Rosario
+BUG-06 Coupon flock10 applied (0%). Remove | discount -$0.00 | total $28.70
+BUG-07 before reload Cart (1) | after reload Cart (0) | localStorage null
+BUG-08 order total $21.52 | discount -$7.18 | payment 21.52 approved
+BUG-09 chair qty 4 (stock 2) | headphones qty 4 (stock 3)
+BUG-10 3 x $8.35 line $25.04 | total $25.04
+BUG-10 API checkout product 1 x 3 -> 201 total 25.04
+BUG-10 API checkout product 1 x 6 -> 201 total 50.09
+BUG-10 API checkout product 4 x 3 -> 201 total 119.69
+BUG-11 list row #2: #210/15/2026$24.55
+BUG-11 detail #2: Date: 10/15/2026 · 23:30 (createdAt 2026-10-15T02:30:00Z)
+BUG-12 UI: Please fill in the shipping details.
+BUG-12 API name="Ana García" address="1234 Corrientes Ave" -> 400
+BUG-12 API name="Ana Peña" address="1234 Corrientes Ave" -> 400
+BUG-12 API name="Ana Müller" address="1234 Corrientes Ave" -> 400
+BUG-12 API name="Ana O'Neill" address="1234 Corrientes Ave" -> 400
+BUG-12 API name="Ana Garcia" address="Corrientes 1234, 3º B" -> 400
+BUG-12 API name="Ana Garcia" address="Av. Cordoba 1234" -> 201
+A11 (question 4) product 3 Available stock: 40 -> options 1..10
+A11 (question 4) product 2 Available stock: 3 -> options 1..3

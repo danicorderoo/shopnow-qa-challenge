@@ -49,3 +49,20 @@ Generado automáticamente por un hook de Claude Code (`.claude/hooks/prompt-log.
 
 ### 2026-12-12 13:15
 > En BUG-04 mencionas evidence/verify-extra-output.txt para el total -$14.40 con 10 cupones; asegúrate de que el nombre del archivo coincida exactamente con lo que dejaste en evidence/.
+
+### 2026-12-12 13:16
+> En BUG-11 indicas que el test está en tests/cart-bugs.spec.ts ([BUG-11] order dates are shown in Argentina time); solo confirma que el archivo y el título del test(...) coincidan al carácter con las reglas de evaluación ([BUG-11] ...).
+
+### 2026-12-12 13:23
+> <pasted_content id="5327">
+> Revisa el repo frente a las reglas del challenge y alinea ANALYSIS.md, BUGS.md y ai/README.md sin modificar README.md, playwright.config.ts ni la lógica de los tests en tests/.
+> 
+> Haz lo siguiente:
+> 1. En ANALYSIS.md: organiza las preguntas para el PO (priorizadas), las ambigüedades detectadas en SPEC.md y los supuestos asumidos (incluyendo los casos ambiguos donde aplique la regla "I assume X; if the PO confirms Y, this is a bug") y lo que no pudo verificarse en el entorno local.
+> 2. En BUGS.md: verifica que BUG-01 a BUG-12 mantengan el formato esperado del repo, prioridad/severidad coherentes, pasos reproducibles contra estado limpio, evidencia real en evidence/ (corrigiendo cualquier nombre de archivo si no coincide) y el nombre exacto de cada test en tests/ ([BUG-XX] ...).
+> 3. En ai/README.md: documenta qué herramientas/IA usaste, en qué tareas las delegaste, qué verificaste manualmente, qué descartaste o corregiste (incluyendo falsos positivos/observaciones no reportadas como bug) y referencias/extractos reales de tu trabajo.
+> 4. Revisa si hay contradicciones entre ANALYSIS.md, BUGS.md, ai/README.md y lo que hay en el repo; al final dime exactamente qué archivos tocaste y qué queda pendiente antes de hacer commit y push.
+> </pasted_content id="5327">
+
+### 2026-12-12 13:33
+> Sí, commiteá y pusheá
