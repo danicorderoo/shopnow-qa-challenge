@@ -13,3 +13,33 @@ Generado automáticamente por un hook de Claude Code (`.claude/hooks/prompt-log.
 
 ### 2026-12-12 12:21
 > Sí, commitealo
+
+### 2026-12-12 12:24
+> <pasted_content id="5327">
+> QA Challenge — ShopNow
+> You are joining the QA team of ShopNow, a small e-commerce site whose team ships fast with AI agents. Bugs are reaching production. Your job: find what is broken before users do, and leave tests that keep it from happening again.
+> Everything you need is in the challenge repository: https://github.com/The-Flock/shopnow-qa-challenge
+> 
+> 1. Click Use this template → Create a new repository, choose Public.
+> 2. Clone it, run `npm install` and `npm run dev`, and follow its `README.md`.
+> 
+> What you deliver (in your repo)
+> 
+> * `ANALYSIS.md` — questions for the PO, ambiguities and assumptions.
+> * `BUGS.md` — the bugs you found, reproducible, classified and prioritized.
+> * `tests/` — Playwright tests that fail because of those bugs.
+> * `ai/README.md` — how you used AI: tools, what for, what you verified and what you discarded. Using AI is mandatory.
+> 
+> Optional (doesn't affect passing): root cause in the code and fixes with tests.
+> How to submit
+> Push everything and submit your repository URL here, with the 3 answers. The time you take counts: we measure from Start to submission. We evaluate the latest commit at submission time.
+> </pasted_content id="5327">
+
+### 2026-12-12 12:25
+> <task-notification>
+> <task-id>bcy50nbz1</task-id>
+> <tool-use-id>toolu_018kQNsfDgEfRjb4FhyxScrP</tool-use-id>
+> <output-file>C:\Users\soydc\AppData\Local\Temp\claude\2ddf83a73f4056ca\6d4395be-60d3-41c1-a03d-d8fc0e399b42\tasks\bcy50nbz1.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Install dependencies and Chromium" completed (exit code 0)</summary>
+> </task-notification>

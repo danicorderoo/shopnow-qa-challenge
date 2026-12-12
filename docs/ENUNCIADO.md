@@ -43,6 +43,7 @@ Opcional: causa raíz en `app/` dentro de `BUGS.md`; fixes en commits separados 
 Lectura de la spec y sus huecos · bugs encontrados (sobre todo los graves) · claridad, reproducibilidad, clasificación y prioridad · que los tests detecten de verdad los bugs · uso de IA (qué se delega y cómo se verifica).
 
 ## Ajustes al kit
+- `docs/TEST-PLAN.md` del kit no se usa: el enunciado no lo pide y la priorización por riesgo quedó en `ANALYSIS.md` y `BUGS.md`.
 - `docs/BUGS.md` y `docs/AI-USAGE.md` del kit se reemplazan por `BUGS.md` y `ai/README.md` del template.
 - La evidencia va en `evidence/` (raíz), no en `docs/evidence/`.
 - Los tests van planos en `tests/<area>.spec.ts`, sin `test.fail`.
