@@ -88,6 +88,31 @@ test("[BUG-05] checkout does not sell more units than the available stock", asyn
   expect(chair.stock).toBe(2);
 });
 
+test("[BUG-05] the same product split across several lines cannot exceed the stock", async ({ page }) => {
+  await login(page);
+  // Each line (2) is within the chair's stock of 2, but together they ask for 4.
+  const res = await page.request.post("/api/checkout", {
+    data: { items: [{ productId: 8, quantity: 2 }, { productId: 8, quantity: 2 }], coupons: [], shipping: SHIPPING, card: CARD },
+  });
+  expect(res.status()).toBe(409);
+  const chair = await (await page.request.get("/api/products/8")).json();
+  expect(chair.stock).toBe(2);
+});
+
+test("[BUG-05] once a product reaches stock 0, the next order is rejected", async ({ page }) => {
+  await login(page);
+  const buyOne = () =>
+    page.request.post("/api/checkout", {
+      data: { items: [{ productId: 8, quantity: 1 }], coupons: [], shipping: SHIPPING, card: CARD },
+    });
+  expect((await buyOne()).status()).toBe(201);
+  expect((await buyOne()).status()).toBe(201);
+  expect((await (await page.request.get("/api/products/8")).json()).stock).toBe(0);
+
+  expect((await buyOne()).status()).toBe(409);
+  expect((await (await page.request.get("/api/products/8")).json()).stock).toBe(0);
+});
+
 test("[BUG-12] checkout accepts names and addresses with Spanish characters", async ({ page }) => {
   await login(page);
   await addFromDetail(page, 1, 1);

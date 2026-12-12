@@ -43,3 +43,6 @@ Generado automáticamente por un hook de Claude Code (`.claude/hooks/prompt-log.
 
 ### 2026-12-12 13:08
 > Cupones inválidos, expirados, inactivos o mínimos de compra: En BUG-04 y BUG-06 atacaste apilamiento y minúsculas. Revisa qué ocurre al enviar un código inexistente, vacío o repetido en /api/checkout vs /api/coupons/validate, y si el descuento se aplica sobre subtotal antes o después de impuestos/envío (por ejemplo, si el total llega a $0.00 o negativo con 100% de descuento).
+
+### 2026-12-12 13:10
+> En BUG-05 probaste un producto con stock 2 pidiendo 5. ¿Qué pasa si un carrito tiene dos ítems del mismo producto en líneas separadas (si la API permite duplicar productId en items), o si el mismo producto se compra en dos pedidos seguidos hasta llegar exactamente a stock 0?

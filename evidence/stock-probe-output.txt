@@ -1,0 +1,25 @@
+## Same productId on several lines (Ergonomic chair, id 8, stock 2, $129)
+[1,1]      -> 201 order #4 lines 8×1 + 8×1 total 258 | stock after 0
+[2,2]      -> 201 order #4 lines 8×2 + 8×2 total 516 | stock after -2
+[1,1,1]    -> 201 order #4 lines 8×1 + 8×1 + 8×1 total 387 | stock after -1
+[3,-1]     -> 201 order #4 lines 8×3 + 8×-1 total 258 | stock after 0
+
+## Consecutive orders down to stock 0 (chair, stock 2)
+order 1 (1 unit)   -> 201 #4 $129 | stock after 1
+order 2 (1 unit)   -> 201 #5 $129 | stock after 0
+   detail page: Available stock: 0 | add-to-cart visible: false
+   catalog button: Out of stock | disabled: true
+order 3 (1 unit)   -> 201 #6 $129 | stock after -1
+
+## Chair already in the cart, then stock reaches 0 (another purchase), then pay from the UI
+Ana buys 2 chairs -> 201 | stock 0
+Bruno's cart still shows qty 2 | total $258.00
+Bruno pays -> We couldn't process your payment. Please try again. | stock right after the UI answers 0
+stock once the server finishes: -2
+Bruno's latest payment: 258 approved
+
+## Order detail page with a repeated productId
+order #4 rows: [ 'Ceramic mug1 × $8.35$8.35', 'Ceramic mug2 × $8.35$16.70' ] | total $25.05
+console errors: [
+  'Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their ident'
+]

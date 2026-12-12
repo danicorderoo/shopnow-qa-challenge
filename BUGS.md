@@ -119,9 +119,19 @@ Evidence:
   2. `GET /api/products/8`.
 - **Expected result:** `409 out of stock`. Stock stays at 2.
 - **Actual result:** `201`, an order of 5 chairs for $645.00 is created and charged, and stock is **−3**.
-- **Evidence:** `evidence/api-probe-output.txt` (sections "checkout 5 chairs stock 2", "chair after")
-- **Automated test:** `tests/checkout.spec.ts` › `[BUG-05] checkout does not sell more units than the available stock`
-- **Root cause in the code (optional):** `app/server/api.ts`, checkout handler: it never compares `quantity` with `product.stock` before charging.
+- **Other ways to reach it (all verified, chair with stock 2):**
+  - **Same product on several lines.** The API accepts a repeated `productId` in `items` and creates one order line for each:
+    - `[2, 2]` → `201`, 4 chairs for $516, stock **−2**. Each line is within the stock on its own, so a fix that only checks line by line would still let this through.
+    - `[1, 1, 1]` → `201`, stock −1.
+    - `[1, 1]` → `201`, stock exactly 0 (correct).
+  - **Consecutive orders.** Two orders of 1 chair leave the stock at exactly 0, which is correct. At that point the UI blocks it: the detail page shows "Available stock: 0" with no Add button, and the list shows "Out of stock" disabled. A third order through the API still gets `201` and stock goes to −1.
+  - **Stale cart (the realistic case).** Bruno has 2 chairs in his cart. Ana buys the last 2 (stock 0). Bruno pays from the UI: he sees "We couldn't process your payment" (because of BUG-01, since the total is $258 > $100), but the server finishes later and charges him **$258.00**, and stock ends at **−2**. The cart never re-checks stock before paying.
+- **Evidence:** `evidence/api-probe-output.txt` (sections "checkout 5 chairs stock 2", "chair after"); `evidence/stock-probe.mjs` and `evidence/stock-probe-output.txt` (repeated lines, consecutive orders, stale cart)
+- **Automated test:** `tests/checkout.spec.ts`:
+  - `[BUG-05] checkout does not sell more units than the available stock`
+  - `[BUG-05] the same product split across several lines cannot exceed the stock`
+  - `[BUG-05] once a product reaches stock 0, the next order is rejected`
+- **Root cause in the code (optional):** `app/server/api.ts`, checkout handler: it never compares `quantity` with `product.stock` before charging. A correct check must add up the quantities per `productId` across all lines, and must be done atomically with the stock update. Between the check and `save(fresh)` there is a 0.7–4 s `await sleep(...)` (the simulated processor), so two simultaneous checkouts could both pass a check done before the wait.
 
 ## BUG-06 — A coupon typed in lowercase is accepted but gives 0% discount
 
@@ -258,4 +268,5 @@ Evidence:
     - `{"code": ["FLOCK10"]}` is accepted as `FLOCK10`.
 - **Expired, inactive and minimum-purchase coupons can't be tested.** Coupons in the code only have a code and a percent (`app/server/api.ts`, `COUPONS`): no expiry date, active flag, minimum amount or usage limit. The spec doesn't mention them either (question 2 in `ANALYSIS.md`).
 - **The discount is applied to the subtotal.** There is no shipping or tax anywhere in the app (assumption A1), so "before or after tax/shipping" doesn't apply. A total of $0.00 or less can only be reached by stacking coupons, which is BUG-04.
+- An order with a repeated `productId` (possible only through the API) shows correctly on its detail page. The browser console logs a React warning, "Encountered two children with the same key", because `OrderDetail.tsx` uses `productId` as the row key. It is cosmetic. The real fix is for checkout to merge or reject repeated products (`evidence/stock-probe-output.txt`).
 - An unknown `GET /api/...` path (e.g. `GET /api/payments/3`) returns `200` with the app's HTML instead of a JSON `404`. The SPA fallback catches it because the API router has no 404 handler. No data is exposed, but API clients can mistake it for a success. `docs/API.md` doesn't define this, so it is not reported as a bug (`evidence/access-probe-output.txt`).
