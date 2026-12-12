@@ -40,3 +40,6 @@ Generado automáticamente por un hook de Claude Code (`.claude/hooks/prompt-log.
 
 ### 2026-12-12 13:07
 > Autenticación y roles/sesiones: ¿Qué pasa si se consulta POST /api/checkout, GET /api/orders o GET /api/payments sin sesión (sid ausente/inválido), o con una sesión expirada/alterada? Si devuelven 200 o un error ambiguo en lugar de 401, es un hallazgo rápido de comprobar.
+
+### 2026-12-12 13:08
+> Cupones inválidos, expirados, inactivos o mínimos de compra: En BUG-04 y BUG-06 atacaste apilamiento y minúsculas. Revisa qué ocurre al enviar un código inexistente, vacío o repetido en /api/checkout vs /api/coupons/validate, y si el descuento se aplica sobre subtotal antes o después de impuestos/envío (por ejemplo, si el total llega a $0.00 o negativo con 100% de descuento).

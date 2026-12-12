@@ -100,9 +100,12 @@ Evidence:
   1. `POST /api/checkout` with `items: [{productId: 3, quantity: 2}]` (subtotal $28.70) and `coupons: ["FLOCK10", "FLOCK10", "BIENVENIDA15"]`.
 - **Expected result:** `400` (only one coupon per purchase), or only one coupon applied (discount ≤ $4.31).
 - **Actual result:** `201` with three coupons applied, discount **$10.05** (35 %) and total $18.65.
+  - With 10 × `FLOCK10` (100 %), the order costs **$0.00** and an *approved* payment of $0.00 is recorded.
+  - With 7 × `BIENVENIDA15` (105 %), the total is **−$1.47** and the approved payment is −$1.47.
+  - There is no shipping or tax in the app, so the discount is taken directly from the subtotal and nothing stops the total at $0.00 (`evidence/coupon-probe-output.txt`).
 - **Evidence:** `evidence/api-probe-output.txt` (section "checkout 3 coupons")
 - **Automated test:** `tests/checkout.spec.ts` › `[BUG-04] checkout applies at most one coupon per purchase`
-- **Root cause in the code (optional):** `app/server/api.ts`, checkout handler: it loops over every code in `coupons` and `cartTotals` sums all their discounts. The "one coupon" rule exists only in the frontend (`cart.tsx`), which is also broken (BUG-08).
+- **Root cause in the code (optional):** `app/server/api.ts`, checkout handler: it loops over every code in `coupons` and `cartTotals` sums all their discounts. The "one coupon" rule exists only in the frontend (`cart.tsx`), which is also broken (BUG-08). `app/shared/money.ts` `cartTotals` computes `total = subtotal − discount` with no lower bound of 0.
 
 ## BUG-05 — Checkout sells more units than the stock; stock goes negative
 
@@ -131,7 +134,7 @@ Evidence:
   1. Open `/product/3`, choose quantity 2 and click **Add to cart**.
   2. Go to **Cart**, type `flock10` and click **Apply**.
 - **Expected result:** "Coupon FLOCK10 applied (10%)", discount −$2.87, total $25.83, the same as with `FLOCK10`.
-- **Actual result:** "Coupon flock10 applied (0%)", discount −$0.00, total $28.70. `POST /api/coupons/validate {"code":"flock10"}` returns `200 {"code":"flock10","percent":0}`.
+- **Actual result:** "Coupon flock10 applied (0%)", discount −$0.00, total $28.70. `POST /api/coupons/validate {"code":"flock10"}` returns `200 {"code":"flock10","percent":0}`. The same happens with spaces around the code (`" flock10 "`). It also happens at the server: `POST /api/checkout` with `coupons: ["flock10"]` returns `201`, stores the coupon at 0 % and charges the full $28.70 (`evidence/coupon-probe-output.txt`).
 - **Evidence:** `evidence/api-probe-output.txt` (section "coupon flock10"); trace from the test
 - **Automated test:** `tests/cart-bugs.spec.ts` › `[BUG-06] a coupon typed in lowercase applies the same discount as in uppercase`
 - **Root cause in the code (optional):** `app/server/api.ts`, `findCoupon`: the code is found case-insensitively (`key`), but the percent is read with what the user typed, `COUPONS[typed] ?? 0`, instead of `COUPONS[key]`.
@@ -244,4 +247,15 @@ Evidence:
 - **Authentication of protected endpoints holds.** I called `POST /api/checkout`, `GET /api/orders`, `GET /api/payments` and `GET /api/me` with these cookies: none, an empty `sid`, a random UUID, a valid sid with one extra character, a valid sid with its last character changed, the name written `SID=`, the sid of a session that logged out, and `sid=1`. All of them return `401 "You need to log in."`. No payment was created (`evidence/session-probe.mjs`, output in `evidence/session-probe-output.txt`). The login cookie is `HttpOnly; SameSite=Lax`.
 - **Sessions never expire.** Sessions are kept in memory with no time limit (`app/server/api.ts`, `const sessions = new Map()`) and the cookie has no `Max-Age`. A session only ends on logout or when the server restarts, so a stolen or forgotten `sid` works indefinitely. The spec doesn't define a session lifetime (question 12 in `ANALYSIS.md`), so this is not reported as a bug.
 - **Losing the session in the middle of checkout:** if the cookie disappears before clicking **Pay**, the page shows "You need to log in." but the header still says "Log out (Ana)", and the user is not sent to the login page. The cart is kept and no charge happens, so the spec rule ("must log in before paying") holds, but the screen contradicts itself (`evidence/session-lost-at-checkout.png`, `evidence/session-ui-probe-output.txt`).
+- **Invalid coupon codes are rejected the same way in both endpoints** (`evidence/coupon-probe.mjs`, output in `evidence/coupon-probe-output.txt`).
+  - `POST /api/coupons/validate` returns `404` for an unknown code, an empty code, spaces only, `"FLOCK 10"`, `"FLOCK10X"`, a 5,000-character code, a missing `code`, `null` and a number.
+  - `POST /api/checkout` returns `400` with no payment for `["NOPE"]`, `[""]`, `["   "]` and `["FLOCK10","NOPE"]`.
+  - In the cart, an unknown code shows "This coupon does not exist.", and Apply is disabled for a code made only of spaces.
+  - Applying `FLOCK10` twice in the same visit shows "Only one coupon can be used per purchase." Only after a reload does this break (BUG-08).
+  - Small issues, not reported:
+    - With an empty code the message reads "Coupon  does not exist." (blank name).
+    - `coupons: "FLOCK10"` sent as a string instead of a list is ignored silently and the order is charged in full, instead of returning `400 invalid data`.
+    - `{"code": ["FLOCK10"]}` is accepted as `FLOCK10`.
+- **Expired, inactive and minimum-purchase coupons can't be tested.** Coupons in the code only have a code and a percent (`app/server/api.ts`, `COUPONS`): no expiry date, active flag, minimum amount or usage limit. The spec doesn't mention them either (question 2 in `ANALYSIS.md`).
+- **The discount is applied to the subtotal.** There is no shipping or tax anywhere in the app (assumption A1), so "before or after tax/shipping" doesn't apply. A total of $0.00 or less can only be reached by stacking coupons, which is BUG-04.
 - An unknown `GET /api/...` path (e.g. `GET /api/payments/3`) returns `200` with the app's HTML instead of a JSON `404`. The SPA fallback catches it because the API router has no 404 handler. No data is exposed, but API clients can mistake it for a success. `docs/API.md` doesn't define this, so it is not reported as a bug (`evidence/access-probe-output.txt`).

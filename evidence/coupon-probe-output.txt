@@ -1,0 +1,32 @@
+## POST /coupons/validate
+"NOPE"         404 "This coupon does not exist."
+""             404 "This coupon does not exist."
+"   "          404 "This coupon does not exist."
+" FLOCK10 "    200 {"code":"FLOCK10","percent":10}
+"flock10"      200 {"code":"flock10","percent":0}
+" flock10 "    200 {"code":"flock10","percent":0}
+"FLOCK 10"     404 "This coupon does not exist."
+"FLOCK10X"     404 "This coupon does not exist."
+"x×5000"       404 "This coupon does not exist."
+{}             404 "This coupon does not exist."
+code:null      404 "This coupon does not exist."
+code:10        404 "This coupon does not exist."
+code:["FLOCK10"] 200 {"code":"FLOCK10","percent":10}
+
+## POST /checkout (cart $28.70), coupons =
+[]                         201 {"subtotal":28.7,"discount":0,"total":28.7,"coupons":[]} | new payment 28.7 approved
+["NOPE"]                   400 "Coupon NOPE does not exist." | no payment
+[""]                       400 "Coupon  does not exist." | no payment
+["   "]                    400 "Coupon     does not exist." | no payment
+["flock10"]                201 {"subtotal":28.7,"discount":0,"total":28.7,"coupons":[{"code":"flock10","percent":0}]} | new payment 28.7 approved
+["FLOCK10","FLOCK10"]      201 {"subtotal":28.7,"discount":5.74,"total":22.96,"coupons":[{"code":"FLOCK10","percent":10},{"code":"FLOCK10","percent":10}]} | new payment 22.96 approved
+"FLOCK10" (string)         201 {"subtotal":28.7,"discount":0,"total":28.7,"coupons":[]} | new payment 28.7 approved
+null                       201 {"subtotal":28.7,"discount":0,"total":28.7,"coupons":[]} | new payment 28.7 approved
+["FLOCK10","NOPE"]         400 "Coupon NOPE does not exist." | no payment
+10 × FLOCK10 (100%)        201 {"subtotal":28.7,"discount":28.7,"total":0,"coupons":[{"code":"FLOCK10","percent":10},{"code":"FLOCK10","percent":10},{"code":"FLOCK10","percent":10},{"code":"FLOCK10","percent":10},{"code":"FLOCK10","percent":10},{"code":"FLOCK10","percent":10},{"code":"FLOCK10","percent":10},{"code":"FLOCK10","percent":10},{"code":"FLOCK10","percent":10},{"code":"FLOCK10","percent":10}]} | new payment 0 approved
+7 × BIENVENIDA15 (105%)    201 {"subtotal":28.7,"discount":30.17,"total":-1.47,"coupons":[{"code":"BIENVENIDA15","percent":15},{"code":"BIENVENIDA15","percent":15},{"code":"BIENVENIDA15","percent":15},{"code":"BIENVENIDA15","percent":15},{"code":"BIENVENIDA15","percent":15},{"code":"BIENVENIDA15","percent":15},{"code":"BIENVENIDA15","percent":15}]} | new payment -1.47 approved
+
+## UI: invalid / empty / lowercase-with-spaces codes in the cart
+"NOPE"   error: This coupon does not exist. | total $28.70
+"   "    Apply disabled | total $28.70
+FLOCK10 twice   error: Only one coupon can be used per purchase. | applied 1 | total $25.83
