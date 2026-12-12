@@ -1,0 +1,11 @@
+neg 201 {
+  id: 4,
+  userId: 1,
+  orderId: 4,
+  amount: -20.35,
+  cardLast4: '4242',
+  status: 'approved',
+  createdAt: '2026-12-12T15:32:07.141Z'
+}
+10x 201 43.1 -14.4
+bruno cart: Cart (1) [ 'Coupon FLOCK10 applied (10%). Remove' ]

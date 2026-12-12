@@ -1,0 +1,63 @@
+
+## coupon FLOCK10
+{"status":200,"d":{"code":"FLOCK10","percent":10},"setCookie":null}
+
+## coupon flock10
+{"status":200,"d":{"code":"flock10","percent":0},"setCookie":null}
+
+## coupon ' FLOCK10 '
+{"status":200,"d":{"code":"FLOCK10","percent":10},"setCookie":null}
+
+## checkout 3 coupons
+{"status":201,"subtotal":28.7,"discount":10.05,"total":18.65,"coupons":[{"code":"FLOCK10","percent":10},{"code":"FLOCK10","percent":10},{"code":"BIENVENIDA15","percent":15}]}
+
+## checkout 5 chairs stock 2
+{"status":201,"total":645}
+
+## chair after
+-3
+
+## checkout negative qty
+{"status":201,"subtotal":-20.35,"total":-20.35}
+
+## tshirt stock after (seed 40)
+42
+
+## checkout qty 0
+{"status":201,"total":0}
+
+## checkout qty 1.5
+{"status":201,"total":12.52}
+
+## 8.35 x 3
+{"status":201,"subtotal":25.04,"total":25.04}
+
+## ana GET /orders/3 (bruno's)
+{"status":200,"d":{"id":3,"userId":2,"createdAt":"2026-10-20T13:45:00.000Z","items":[{"productId":6,"name":"Mechanical keyboard","price":89.9,"quantity":1}],"coupons":[{"code":"FLOCK10","percent":10}],"subtotal":89.9,"discount":8.99,"total":80.91,"shipping":{"name":"Bruno Diaz","address":"742 Evergreen St, Rosario"},"paymentId":3,"displayDate":"10/20/2026","displayTime":"10:45"},"setCookie":null}
+
+## ana /orders
+[[4,1,"2026-12-12T15:30:35.324Z","12/12/2026","12:30"],[2,1,"2026-10-15T02:30:00.000Z","10/15/2026","23:30"],[1,1,"2026-10-02T15:10:00.000Z","10/02/2026","12:10"]]
+
+## ana /payments
+[{"id":4,"userId":1,"orderId":4,"amount":25.04,"cardLast4":"4242","status":"approved","createdAt":"2026-12-12T15:30:35.324Z"},{"id":2,"userId":1,"orderId":2,"amount":24.55,"cardLast4":"4242","status":"approved","createdAt":"2026-10-15T02:30:00.000Z"},{"id":1,"userId":1,"orderId":1,"amount":28.7,"cardLast4":"4242","status":"approved","createdAt":"2026-10-02T15:10:00.000Z"}]
+
+## accented shipping
+{"status":400,"d":"Please fill in the shipping details."}
+
+## declined card
+{"status":402,"d":{"error":"The payment was declined by the bank."},"setCookie":null}
+
+## payments after decline
+3
+
+## no login checkout
+401
+
+## bad login
+401
+
+## search mug + Home
+[1]
+
+## search category lowercase
+[]
